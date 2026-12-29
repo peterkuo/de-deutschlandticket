@@ -1,0 +1,58 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.0.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "DE-DTICKET-AMOUNT-001: Exact Euro cents (0,00 .. 500,00 EUR) with German decimal comma, rejecting grouping dots (1.000) and sub-cent precision (63,555)",
+      "regional": true
+    },
+    "employerSubsidyField": {
+      "kind": "field",
+      "basis": "DE-DTICKET-FIELD-SUBSIDY-001: Invalid or out-of-range employer subsidy retracts employeeNetMonthlyCents and recovers cleanly",
+      "regional": true
+    },
+    "commuteDaysField": {
+      "kind": "field",
+      "basis": "DE-DTICKET-FIELD-DAYS-001: Commute days accepts tenths 0,0..31,0 and retracts on >31,0 or >1 decimal digit",
+      "regional": true
+    },
+    "dailyCommuteCostField": {
+      "kind": "field",
+      "basis": "DE-DTICKET-FIELD-DAILY-001: Daily commute fare accepts 0,00..200,00 EUR and retracts on invalid amounts",
+      "regional": true
+    },
+    "jobticket25PctStatutoryCliff": {
+      "kind": "boundary",
+      "basis": "DE-DTICKET-CLIFF-2026-1575: VDV 25% employer subsidy cliff on 63,00 EUR unlocks 3,15 EUR Jobticket discount at exact 15,75 EUR",
+      "regional": true
+    },
+    "jobticket2025HistoricalCliff": {
+      "kind": "boundary",
+      "basis": "DE-DTICKET-CLIFF-2025-1450: VDV 25% employer subsidy cliff on 58,00 EUR unlocks 2,90 EUR Jobticket discount at exact 14,50 EUR",
+      "regional": true
+    },
+    "breakEvenCommuteCrossover": {
+      "kind": "boundary",
+      "basis": "DE-DTICKET-BREAKEVEN-10D: At 6,30 EUR/day with 0 EUR leisure and 63,00 EUR D-Ticket, savings cross 0,00 EUR at exact 10,0 commute days",
+      "regional": true
+    }
+  }
+}

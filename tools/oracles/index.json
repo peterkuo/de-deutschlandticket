@@ -1,0 +1,736 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "de-deutschlandticket",
+  "cases": [
+    {
+      "id": "DE-DT-01-2026-SELF-PAYER-HYBRID-12D",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-dticket-2025-2027",
+      "sourceRefs": [
+        "BMDV-VDV-Deutschlandticket-2026-63EUR",
+        "de-deutschlandticket/tools/verify.mjs"
+      ],
+      "input": {
+        "tariffMode": "2026",
+        "customTicketPriceEur": "69,00",
+        "jobticketProgram": true,
+        "employerSubsidyEur": "0,00",
+        "commuteDaysPerMonth": "12,0",
+        "dailyCommuteCostEur": "6,80",
+        "monthlyRegionalLeisureEur": "14,00",
+        "altLocalPassEur": "86,00"
+      },
+      "expected": {
+        "regularTicketCents": "6300",
+        "minJobticketSubsidyCents": "1575",
+        "jobticketDiscountUnlocked": false,
+        "vdvDiscountCents": "0",
+        "issuePriceCents": "6300",
+        "employeeNetMonthlyCents": "6300",
+        "paygCommuteCents": "8160",
+        "paygTotalMonthlyCents": "9560",
+        "bestAlternativeCents": "8600",
+        "monthlySavingsCents": "2300",
+        "annualSavingsCents": "27600",
+        "netToCoverByCommuteCents": "4900",
+        "breakEvenPossible": true,
+        "breakEvenWithinMonth": true,
+        "breakEvenWholeDays": "8",
+        "breakEvenDaysTenths": "73"
+      },
+      "derivation": [
+        "2026 regular Deutschlandticket price = 63,00 € (6300 cents); 0,00 € employer subsidy -> no 5% Jobticket discount -> employeeNetMonthlyCents = 6300",
+        "PAYG commute = 12,0 days * 6,80 € = 81,60 € (8160 cents); plus 14,00 € regional leisure = 95,60 € (9560 cents)",
+        "Cheaper alternative between PAYG (95,60 €) and local Verbund Abo (86,00 €) = 86,00 € (8600 cents)",
+        "Monthly savings vs best alternative = 86,00 € - 63,00 € = +23,00 €/mo (2300 cents), +276,00 €/yr (27600 cents)",
+        "Remaining net ticket cost after 14,00 € leisure = 63,00 € - 14,00 € = 49,00 € (4900 cents); break-even = ceil(4900 / 680) = 8 whole commute days (ceil(49000 / 680) = 73 tenths = 7,3 days)"
+      ]
+    },
+    {
+      "id": "DE-DT-02-2026-JOBTICKET-EXACT-25PCT-CLIFF",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "de-dticket-2025-2027",
+      "sourceRefs": [
+        "VDV-Jobticket-25Pct-Subsidy-5Pct-Discount-2026",
+        "EStG-sec-3-nr-15"
+      ],
+      "input": {
+        "tariffMode": "2026",
+        "customTicketPriceEur": "69,00",
+        "jobticketProgram": true,
+        "employerSubsidyEur": "15,75",
+        "commuteDaysPerMonth": "12,0",
+        "dailyCommuteCostEur": "6,80",
+        "monthlyRegionalLeisureEur": "14,00",
+        "altLocalPassEur": "86,00"
+      },
+      "expected": {
+        "regularTicketCents": "6300",
+        "minJobticketSubsidyCents": "1575",
+        "jobticketDiscountUnlocked": true,
+        "vdvDiscountCents": "315",
+        "issuePriceCents": "5985",
+        "employeeNetMonthlyCents": "4410",
+        "subsidyGapTo25PctCents": "0",
+        "monthlySavingsCents": "4190",
+        "annualSavingsCents": "50280",
+        "breakEvenWholeDays": "5",
+        "breakEvenDaysTenths": "45"
+      },
+      "derivation": [
+        "Exact 25% of 63,00 € = 15,75 € (1575 * 4 = 6300 >= 6300) with jobticketProgram = true unlocks the statutory 5% VDV discount",
+        "Discounted Jobticket issue price = round_half_up(6300 * 95 / 100) = 5985 cents (59,85 €); VDV discount = 315 cents (3,15 €)",
+        "Employee net monthly cost = 59,85 € - 15,75 € = 44,10 € exact (4410 cents)",
+        "Savings vs 86,00 € best alternative = 86,00 € - 44,10 € = +41,90 €/mo (4190 cents), +502,80 €/yr (50280 cents)",
+        "Net after 14,00 € leisure = 30,10 € (3010 cents) -> break-even = ceil(3010 / 680) = 5 whole days (4,5 days)"
+      ]
+    },
+    {
+      "id": "DE-DT-03-2026-JOBTICKET-BELOW-CLIFF-1574",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-dticket-2025-2027",
+      "sourceRefs": [
+        "VDV-Jobticket-25Pct-Subsidy-Cliff",
+        "de-deutschlandticket/tools/verify.mjs"
+      ],
+      "input": {
+        "tariffMode": "2026",
+        "customTicketPriceEur": "69,00",
+        "jobticketProgram": true,
+        "employerSubsidyEur": "15,74",
+        "commuteDaysPerMonth": "12,0",
+        "dailyCommuteCostEur": "6,80",
+        "monthlyRegionalLeisureEur": "14,00",
+        "altLocalPassEur": "86,00"
+      },
+      "expected": {
+        "regularTicketCents": "6300",
+        "jobticketDiscountUnlocked": false,
+        "vdvDiscountCents": "0",
+        "issuePriceCents": "6300",
+        "subsidyGapTo25PctCents": "1",
+        "employeeNetMonthlyCents": "4726",
+        "monthlySavingsCents": "3874"
+      },
+      "derivation": [
+        "Employer subsidy 15,74 € is 1 cent below 25% of 63,00 € (1574 * 4 = 6296 < 6300)",
+        "No 5% VDV Jobticket discount is granted: issuePriceCents remains 6300 (63,00 €), vdvDiscountCents = 0",
+        "Employee net monthly cost = 63,00 € - 15,74 € = 47,26 € (4726 cents — 3,16 € higher than at 15,75 € subsidy!)"
+      ]
+    },
+    {
+      "id": "DE-DT-04-2025-HISTORICAL-58EUR-25PCT-CLIFF",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "de-dticket-2025-2027",
+      "sourceRefs": [
+        "BMDV-VDV-Deutschlandticket-2025-58EUR",
+        "VDV-Jobticket-2025-4060-Net"
+      ],
+      "input": {
+        "tariffMode": "2025",
+        "customTicketPriceEur": "69,00",
+        "jobticketProgram": true,
+        "employerSubsidyEur": "14,50",
+        "commuteDaysPerMonth": "12,0",
+        "dailyCommuteCostEur": "6,80",
+        "monthlyRegionalLeisureEur": "14,00",
+        "altLocalPassEur": "86,00"
+      },
+      "expected": {
+        "regularTicketCents": "5800",
+        "minJobticketSubsidyCents": "1450",
+        "jobticketDiscountUnlocked": true,
+        "vdvDiscountCents": "290",
+        "issuePriceCents": "5510",
+        "employeeNetMonthlyCents": "4060"
+      },
+      "derivation": [
+        "2025 regular Deutschlandticket price = 58,00 € (5800 cents); 25% minimum employer subsidy = 14,50 € (1450 cents)",
+        "5% VDV Jobticket discount -> issuePriceCents = round_half_up(5800 * 95 / 100) = 5510 cents (55,10 €), vdvDiscountCents = 290 (2,90 €)",
+        "Employee net monthly cost = 55,10 € - 14,50 € = 40,60 € exact (4060 cents)"
+      ]
+    },
+    {
+      "id": "DE-DT-05-FULL-EMPLOYER-COVERAGE-60EUR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-dticket-2025-2027",
+      "sourceRefs": [
+        "EStG-sec-3-nr-15",
+        "VDV-Jobticket-Full-Coverage"
+      ],
+      "input": {
+        "tariffMode": "2026",
+        "customTicketPriceEur": "69,00",
+        "jobticketProgram": true,
+        "employerSubsidyEur": "60,00",
+        "commuteDaysPerMonth": "8,0",
+        "dailyCommuteCostEur": "6,80",
+        "monthlyRegionalLeisureEur": "0,00",
+        "altLocalPassEur": "0,00"
+      },
+      "expected": {
+        "issuePriceCents": "5985",
+        "employeeNetMonthlyCents": "0",
+        "employeeNetAnnualCents": "0",
+        "paygTotalMonthlyCents": "5440",
+        "monthlySavingsCents": "5440",
+        "netToCoverByCommuteCents": "0",
+        "breakEvenPossible": true,
+        "breakEvenWithinMonth": true,
+        "breakEvenWholeDays": "0",
+        "breakEvenDaysTenths": "0",
+        "appliedSubsidyCents": "5985",
+        "excessSubsidyCents": "15"
+      },
+      "derivation": [
+        "Employer subsidy 60,00 € >= 15,75 € unlocks 59,85 € Jobticket issue price",
+        "Employee net monthly cost = max(0, 5985 - 6000) = 0 cents (0,00 €)",
+        "Remaining net ticket cost to cover via commuting = 0 -> breakEvenPossible = true, breakEvenWholeDays = 0, breakEvenDaysTenths = 0"
+      ]
+    },
+    {
+      "id": "DE-DT-06-WFH-1DAY-WEEK-NOT-WORTH-IT",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-dticket-2025-2027",
+      "sourceRefs": [
+        "de-deutschlandticket/tools/verify.mjs"
+      ],
+      "input": {
+        "tariffMode": "2026",
+        "customTicketPriceEur": "69,00",
+        "jobticketProgram": true,
+        "employerSubsidyEur": "0,00",
+        "commuteDaysPerMonth": "4,0",
+        "dailyCommuteCostEur": "5,40",
+        "monthlyRegionalLeisureEur": "0,00",
+        "altLocalPassEur": "86,00"
+      },
+      "expected": {
+        "employeeNetMonthlyCents": "6300",
+        "paygCommuteCents": "2160",
+        "paygTotalMonthlyCents": "2160",
+        "bestAlternativeCents": "2160",
+        "monthlySavingsCents": "-4140",
+        "annualSavingsCents": "-49680",
+        "isWorthwhile": false,
+        "breakEvenWholeDays": "12",
+        "breakEvenDaysTenths": "117"
+      },
+      "derivation": [
+        "WFH commuter (4,0 office days/mo * 5,40 € daily ticket, 0,00 € leisure) spends 21,60 €/mo on single tickets (cheaper than 86,00 € Abo)",
+        "Monthly savings = 21,60 € - 63,00 € = -41,40 €/mo (-4140 cents), -496,80 €/yr (-49680 cents) -> isWorthwhile = false",
+        "Break-even threshold at 5,40 €/day = ceil(6300 / 540) = 12 whole days/mo (ceil(63000 / 540) = 117 tenths = 11,7 days)"
+      ]
+    },
+    {
+      "id": "DE-DT-07-ZERO-DAILY-FARE-DIV-GUARD",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-dticket-2025-2027",
+      "sourceRefs": [
+        "de-deutschlandticket/tools/verify.mjs"
+      ],
+      "input": {
+        "tariffMode": "2026",
+        "customTicketPriceEur": "69,00",
+        "jobticketProgram": true,
+        "employerSubsidyEur": "0,00",
+        "commuteDaysPerMonth": "12,0",
+        "dailyCommuteCostEur": "0,00",
+        "monthlyRegionalLeisureEur": "14,00",
+        "altLocalPassEur": "0,00"
+      },
+      "expected": {
+        "employeeNetMonthlyCents": "6300",
+        "netToCoverByCommuteCents": "4900",
+        "paygTotalMonthlyCents": "1400",
+        "monthlySavingsCents": "-4900",
+        "breakEvenPossible": false,
+        "breakEvenWithinMonth": false,
+        "breakEvenWholeDays": "-1",
+        "breakEvenDaysTenths": "-1"
+      },
+      "derivation": [
+        "Employee net cost = 63,00 €, leisure value = 14,00 € -> netToCoverByCommuteCents = 49,00 € (4900 cents > 0)",
+        "Daily commute fare = 0,00 € (e.g. walks/cycles to office) -> zero-division guard sets breakEvenPossible = false, breakEvenWithinMonth = false"
+      ]
+    },
+    {
+      "id": "DE-DT-08-CUSTOM-2027-69EUR-25PCT-JOBTICKET",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-dticket-2025-2027",
+      "sourceRefs": [
+        "VDV-Jobticket-Custom-Tariff-Formula"
+      ],
+      "input": {
+        "tariffMode": "custom",
+        "customTicketPriceEur": "69,00",
+        "jobticketProgram": true,
+        "employerSubsidyEur": "17,25",
+        "commuteDaysPerMonth": "12,0",
+        "dailyCommuteCostEur": "6,80",
+        "monthlyRegionalLeisureEur": "14,00",
+        "altLocalPassEur": "86,00"
+      },
+      "expected": {
+        "regularTicketCents": "6900",
+        "minJobticketSubsidyCents": "1725",
+        "jobticketDiscountUnlocked": true,
+        "vdvDiscountCents": "345",
+        "issuePriceCents": "6555",
+        "employeeNetMonthlyCents": "4830",
+        "monthlySavingsCents": "3770"
+      },
+      "derivation": [
+        "Custom 2027+ tariff = 69,00 € (6900 cents); exact 25% subsidy = 17,25 € (1725 cents)",
+        "5% VDV discount -> issuePriceCents = round_half_up(6900 * 95 / 100) = 6555 cents (65,55 €), vdvDiscountCents = 345 cents (3,45 €)",
+        "Employee net monthly cost = 65,55 € - 17,25 € = 48,30 € exact (4830 cents)"
+      ]
+    },
+    {
+      "id": "DE-DT-09-SHORT-HOP-OVER-31-DAYS-IMPOSSIBLE",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-dticket-2025-2027",
+      "sourceRefs": [
+        "de-deutschlandticket/tools/verify.mjs"
+      ],
+      "input": {
+        "tariffMode": "2026",
+        "customTicketPriceEur": "69,00",
+        "jobticketProgram": true,
+        "employerSubsidyEur": "0,00",
+        "commuteDaysPerMonth": "20,0",
+        "dailyCommuteCostEur": "1,80",
+        "monthlyRegionalLeisureEur": "0,00",
+        "altLocalPassEur": "0,00"
+      },
+      "expected": {
+        "paygTotalMonthlyCents": "3600",
+        "monthlySavingsCents": "-2700",
+        "breakEvenPossible": true,
+        "breakEvenWithinMonth": false,
+        "breakEvenWholeDays": "35",
+        "breakEvenDaysTenths": "350"
+      },
+      "derivation": [
+        "At 1,80 €/day Kurzstrecke without leisure trips, 63,00 € / 1,80 € = 35 commute days > 31 calendar days in a month",
+        "breakEvenPossible = true (algebraically 35 days), breakEvenWithinMonth = false (> 31 days/month)"
+      ]
+    },
+    {
+      "id": "DE-DT-10-SUBSIDY-WITHOUT-VDV-PROGRAM",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-dticket-2025-2027",
+      "sourceRefs": [
+        "EStG-sec-3-nr-15",
+        "VDV-Jobticket-Contract-Requirement"
+      ],
+      "input": {
+        "tariffMode": "2026",
+        "customTicketPriceEur": "69,00",
+        "jobticketProgram": false,
+        "employerSubsidyEur": "20,00",
+        "commuteDaysPerMonth": "12,0",
+        "dailyCommuteCostEur": "6,80",
+        "monthlyRegionalLeisureEur": "14,00",
+        "altLocalPassEur": "86,00"
+      },
+      "expected": {
+        "regularTicketCents": "6300",
+        "jobticketDiscountUnlocked": false,
+        "vdvDiscountCents": "0",
+        "issuePriceCents": "6300",
+        "employeeNetMonthlyCents": "4300"
+      },
+      "derivation": [
+        "Employer grants 20,00 € tax-free § 3 Nr. 15 EStG reimbursement for a privately bought D-Ticket without VDV Jobticket Rahmenvertrag (jobticketProgram = false)",
+        "No 5% VDV discount applies -> issuePriceCents = 6300 (63,00 €), employeeNetMonthlyCents = 63,00 € - 20,00 € = 43,00 € (4300 cents)"
+      ]
+    },
+    {
+      "id": "DE-DT-11-2027-OFFICIAL-6680-25PCT-CLIFF",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "de-dticket-2025-2027",
+      "sourceRefs": [
+        "DB-VMK-Deutschlandticket-2027-6680",
+        "VDV-Jobticket-25Pct-Subsidy-5Pct-Discount"
+      ],
+      "input": {
+        "tariffMode": "2027",
+        "customTicketPriceEur": "69,00",
+        "jobticketProgram": true,
+        "employerSubsidyEur": "16,70",
+        "commuteDaysPerMonth": "12,0",
+        "dailyCommuteCostEur": "6,80",
+        "monthlyRegionalLeisureEur": "14,00",
+        "altLocalPassEur": "86,00"
+      },
+      "expected": {
+        "regularTicketCents": "6680",
+        "minJobticketSubsidyCents": "1670",
+        "jobticketDiscountUnlocked": true,
+        "vdvDiscountCents": "334",
+        "issuePriceCents": "6346",
+        "appliedSubsidyCents": "1670",
+        "excessSubsidyCents": "0",
+        "employeeNetMonthlyCents": "4676",
+        "subsidyGapTo25PctCents": "0"
+      },
+      "derivation": [
+        "2027 official Deutschlandticket price = 66,80 € (6680 cents); exact 25% minimum employer subsidy = 16,70 € (1670 cents)",
+        "5% VDV Jobticket discount -> issuePriceCents = round_half_up(6680 * 95 / 100) = 6346 cents (63,46 €), vdvDiscountCents = 334 (3,34 €)",
+        "Employee net monthly cost = 63,46 € - 16,70 € = 46,76 € exact (4676 cents)"
+      ]
+    },
+    {
+      "id": "DE-DT-12-2027-BELOW-CLIFF-1669",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-dticket-2025-2027",
+      "sourceRefs": [
+        "DB-VMK-Deutschlandticket-2027-6680",
+        "VDV-Jobticket-25Pct-Subsidy-Cliff"
+      ],
+      "input": {
+        "tariffMode": "2027",
+        "customTicketPriceEur": "69,00",
+        "jobticketProgram": true,
+        "employerSubsidyEur": "16,69",
+        "commuteDaysPerMonth": "12,0",
+        "dailyCommuteCostEur": "6,80",
+        "monthlyRegionalLeisureEur": "14,00",
+        "altLocalPassEur": "86,00"
+      },
+      "expected": {
+        "regularTicketCents": "6680",
+        "jobticketDiscountUnlocked": false,
+        "vdvDiscountCents": "0",
+        "issuePriceCents": "6680",
+        "subsidyGapTo25PctCents": "1",
+        "employeeNetMonthlyCents": "5011"
+      },
+      "derivation": [
+        "Employer subsidy 16,69 € is 1 cent below 25% of 66,80 € (1669 * 4 = 6676 < 6680)",
+        "No 5% VDV discount -> issuePriceCents = 6680, employeeNetMonthlyCents = 66,80 € - 16,69 € = 50,11 € (5011 cents)"
+      ]
+    },
+    {
+      "id": "DE-DT-13-UNBEATABLE-CHEAP-LOCAL-ABO-49EUR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-dticket-2025-2027",
+      "sourceRefs": [
+        "Three-Way-Alternative-Dominance-Guard"
+      ],
+      "input": {
+        "tariffMode": "2026",
+        "customTicketPriceEur": "69,00",
+        "jobticketProgram": true,
+        "employerSubsidyEur": "0,00",
+        "commuteDaysPerMonth": "12,0",
+        "dailyCommuteCostEur": "6,80",
+        "monthlyRegionalLeisureEur": "14,00",
+        "altLocalPassEur": "49,00"
+      },
+      "expected": {
+        "employeeNetMonthlyCents": "6300",
+        "paygTotalMonthlyCents": "9560",
+        "bestAlternativeCents": "4900",
+        "monthlySavingsCents": "-1400",
+        "altPassBlocksBreakEven": true,
+        "paygBreakEvenPossible": true,
+        "paygBreakEvenWholeDays": "8",
+        "paygBreakEvenDaysTenths": "73",
+        "breakEvenPossible": false,
+        "breakEvenWithinMonth": false,
+        "breakEvenWholeDays": "-1",
+        "breakEvenDaysTenths": "-1"
+      },
+      "derivation": [
+        "Local transit Abo costs 49,00 €/mo < 63,00 €/mo Deutschlandticket net cost -> bestAlternativeCents <= 49,00 € for every commute count 0..31",
+        "Overall break-even against all alternatives is impossible (altPassBlocksBreakEven = true, breakEvenPossible = false), while PAYG-only break-even remains 8 days (7,3 d)"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "DE-DTICKET-AMOUNT-001: Exact Euro cents (0,00 .. 500,00 EUR) with German decimal comma, rejecting grouping dots (1.000) and sub-cent precision (63,555)",
+      "digits": 2,
+      "decimal": ",",
+      "allowGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "50000",
+      "grouped": [
+        "1.000",
+        null
+      ],
+      "extra": [
+        [
+          "63,00",
+          6300
+        ],
+        [
+          "15,75",
+          1575
+        ],
+        [
+          "15,74",
+          1574
+        ],
+        [
+          "63,5",
+          6350
+        ],
+        [
+          "63,555",
+          null
+        ],
+        [
+          "1.234,56",
+          null
+        ],
+        [
+          "-0,01",
+          null
+        ],
+        [
+          "500,00",
+          50000
+        ],
+        [
+          "500,01",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "employerSubsidyField": {
+        "basis": "DE-DTICKET-FIELD-SUBSIDY-001: Invalid or out-of-range employer subsidy retracts employeeNetMonthlyCents and recovers cleanly",
+        "field": "employerSubsidyEur",
+        "outputId": "employeeNetMonthlyCents",
+        "valid": [
+          "15,75",
+          4410
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1.000",
+            null
+          ],
+          [
+            "15,755",
+            null
+          ],
+          [
+            "300,01",
+            null
+          ],
+          [
+            "15,74",
+            4726
+          ],
+          [
+            "0,00",
+            6300
+          ],
+          [
+            "60,00",
+            0
+          ]
+        ]
+      },
+      "commuteDaysField": {
+        "basis": "DE-DTICKET-FIELD-DAYS-001: Commute days accepts tenths 0,0..31,0 and retracts on >31,0 or >1 decimal digit",
+        "field": "commuteDaysPerMonth",
+        "outputId": "paygCommuteCents",
+        "valid": [
+          "12,0",
+          8160
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0,5",
+            null
+          ],
+          [
+            "12,25",
+            null
+          ],
+          [
+            "31,1",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "8,5",
+            5780
+          ],
+          [
+            "21",
+            14280
+          ]
+        ]
+      },
+      "dailyCommuteCostField": {
+        "basis": "DE-DTICKET-FIELD-DAILY-001: Daily commute fare accepts 0,00..200,00 EUR and retracts on invalid amounts",
+        "field": "dailyCommuteCostEur",
+        "outputId": "paygTotalMonthlyCents",
+        "valid": [
+          "6,80",
+          9560
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-3,40",
+            null
+          ],
+          [
+            "6,805",
+            null
+          ],
+          [
+            "200,01",
+            null
+          ],
+          [
+            "0,00",
+            1400
+          ],
+          [
+            "5,40",
+            7880
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "jobticket25PctStatutoryCliff": {
+        "basis": "DE-DTICKET-CLIFF-2026-1575: VDV 25% employer subsidy cliff on 63,00 EUR unlocks 3,15 EUR Jobticket discount at exact 15,75 EUR",
+        "field": "employerSubsidyEur",
+        "outputId": "employeeNetMonthlyCents",
+        "before": [
+          {
+            "tariffMode": "2026",
+            "jobticketProgram": true,
+            "employerSubsidyEur": "15,74"
+          },
+          4726
+        ],
+        "at": [
+          {
+            "tariffMode": "2026",
+            "jobticketProgram": true,
+            "employerSubsidyEur": "15,75"
+          },
+          4410
+        ],
+        "after": [
+          {
+            "tariffMode": "2026",
+            "jobticketProgram": true,
+            "employerSubsidyEur": "15,76"
+          },
+          4409
+        ]
+      },
+      "jobticket2025HistoricalCliff": {
+        "basis": "DE-DTICKET-CLIFF-2025-1450: VDV 25% employer subsidy cliff on 58,00 EUR unlocks 2,90 EUR Jobticket discount at exact 14,50 EUR",
+        "field": "employerSubsidyEur",
+        "outputId": "employeeNetMonthlyCents",
+        "before": [
+          {
+            "tariffMode": "2025",
+            "jobticketProgram": true,
+            "employerSubsidyEur": "14,49"
+          },
+          4351
+        ],
+        "at": [
+          {
+            "tariffMode": "2025",
+            "jobticketProgram": true,
+            "employerSubsidyEur": "14,50"
+          },
+          4060
+        ],
+        "after": [
+          {
+            "tariffMode": "2025",
+            "jobticketProgram": true,
+            "employerSubsidyEur": "14,51"
+          },
+          4059
+        ]
+      },
+      "breakEvenCommuteCrossover": {
+        "basis": "DE-DTICKET-BREAKEVEN-10D: At 6,30 EUR/day with 0 EUR leisure and 63,00 EUR D-Ticket, savings cross 0,00 EUR at exact 10,0 commute days",
+        "field": "commuteDaysPerMonth",
+        "outputId": "monthlySavingsCents",
+        "before": [
+          {
+            "tariffMode": "2026",
+            "employerSubsidyEur": "0,00",
+            "dailyCommuteCostEur": "6,30",
+            "monthlyRegionalLeisureEur": "0,00",
+            "altLocalPassEur": "0,00",
+            "commuteDaysPerMonth": "9,9"
+          },
+          -63
+        ],
+        "at": [
+          {
+            "tariffMode": "2026",
+            "employerSubsidyEur": "0,00",
+            "dailyCommuteCostEur": "6,30",
+            "monthlyRegionalLeisureEur": "0,00",
+            "altLocalPassEur": "0,00",
+            "commuteDaysPerMonth": "10,0"
+          },
+          0
+        ],
+        "after": [
+          {
+            "tariffMode": "2026",
+            "employerSubsidyEur": "0,00",
+            "dailyCommuteCostEur": "6,30",
+            "monthlyRegionalLeisureEur": "0,00",
+            "altLocalPassEur": "0,00",
+            "commuteDaysPerMonth": "10,1"
+          },
+          63
+        ]
+      }
+    }
+  }
+}

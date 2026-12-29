@@ -1,45 +1,23 @@
-# de-deutschlandticket
+# Deutschlandticket-Rechner (`de-deutschlandticket`)
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+Offline, `(A)`-class German (`DE`, `[de, en]`) **Deutschlandticket & Jobticket Break-Even Calculator** built on `calculator-kit` exact `BigInt` Euro-cent arithmetic.
 
-## Page views
+## Highlights
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/de-deutschlandticket/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+- **2025–2027+ Statutory Tariff Switcher**: Supports the official **2026 tariff (`63,00 €/month`)**, historical **2025 tariff (`58,00 €/month`)**, and a **2027+ custom price (`1,00 € .. 300,00 €`)** for future Verkehrsministerkonferenz / Bundesrat adjustments.
+- **Exact VDV 25% Jobticket Discount Cliff (§ 3 Nr. 15 EStG)**: Models the statutory 25% employer subsidy threshold (`≥ 15,75 €` in 2026; `≥ 14,50 €` in 2025) that unlocks the extra **5% transit-authority discount** (`59,85 €` issue price → `44,10 €` employee net cost vs. `47,26 €` at `15,74 €`), with a 1-tap threshold button and near-cliff warnings.
+- **Hybrid Homeoffice & 3-Way Alternative Break-Even**: Compares your net Deutschlandticket cost against round-trip single/day tickets + monthly regional leisure trips AND an optional local Verbund pass, computing both exact whole and 1-decimal break-even office days per month.
+- **Default-Deny Privacy & 100% Offline Portability**: Zero server requests, default-deny Share link privacy, installable PWA + downloadable `offline.html`, UTF-8 BOM CSV export, and clean single-column A4 `@media print` report.
 
-## Updates and offline use
+## Verification
 
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
-
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
-
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
-
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
-
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
-
-## Version history
-
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
-
-## Development
-
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
-
-```sh
+```powershell
 node tools/prepare-preview.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs
+node ../webapp-kit/tools/test-profile.mjs . --require-confirmed
+node ../webapp-kit/tools/verify-calc-app.mjs de-deutschlandticket --smoke
 ```
 
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
+## License
 
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
-
-## Author and license
-
-I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.
-
-[MIT License](LICENSE) · [Handoff](docs/HANDOFF.md)
+MIT License · © 2026 TaiOne

@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="de" data-region="DE">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="de-deutschlandticket — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Deutschlandticket &amp; Jobticket Break-Even-Rechner (DE 2025–2026+): 63-€-/58-€-Tarif, VDV-25-%-Arbeitgeberzuschuss (§ 3 Nr. 15 EStG) und Homeoffice-Pendeltage 100 % lokal vergleichen.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="de-deutschlandticket">
-  <meta property="og:description" content="de-deutschlandticket — a simple offline counter for phones, tablets and desktops.">
-  <title>de-deutschlandticket</title>
+  <meta property="og:title" content="Deutschlandticket &amp; Jobticket Break-Even-Rechner (DE)">
+  <meta property="og:description" content="Lohnt sich das Deutschlandticket im Homeoffice oder als Jobticket? Exakter Break-Even-Rechner für 2025 (58 €), 2026 (63 €) &amp; 2027+ mit VDV-5-%-Rabatt.">
+  <title>Deutschlandticket-Rechner</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,59 +27,301 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">de-deutschlandticket</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main data-region="DE">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16"/><circle cx="8.5" cy="14.5" r="1"/><circle cx="15.5" cy="14.5" r="1"/><path d="m8 18-2 3"/><path d="m16 18 2 3"/></svg>
+          <strong id="appTitle" data-text="appTitle">Deutschlandticket-Rechner</strong>
+          <span class="region-pill" dir="ltr" data-text="regionBadge">DE · 2026</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button id="undoStepBtn" type="button" class="icon-btn" aria-label="Rückgängig" disabled>↶</button>
+        <button id="redoStepBtn" type="button" class="icon-btn" aria-label="Wiederherstellen" disabled>↷</button>
+        <button id="help" type="button" class="icon-btn" aria-label="Hilfe &amp; Einstellungen" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReview" class="law-banner" role="status" hidden>
+      <span data-text="lawReviewText">Tarifstand 2025–2026 (58,00 € / 63,00 €). Ab 2027 bitte aktuellen Beschluss prüfen oder „2027+ / Eigener“ wählen.</span>
+    </div>
+
+    <div id="storageBanner" class="storage-banner" role="status" hidden>
+      <span data-text="storageRecoveryMsg">Gespeicherte Einstellungen hatten ein neueres oder unlesbares Format. Sichere Standardwerte sind aktiv.</span>
+      <button id="recoverStorageBtn" type="button" class="btn-ghost" data-text="storageRecoverBtn">Gespeicherte Daten zurücksetzen</button>
+    </div>
+
+    <div id="errorBanner" class="storage-banner" role="alert" hidden>
+      <span data-text="errorRecovery">Unerwarteter Fehler. Eingaben zurücksetzen oder Seite neu laden.</span>
+      <button id="errorReset" type="button" class="btn-ghost" data-text="reset">Zurücksetzen</button>
+    </div>
+
+    <div class="workbench-grid">
+      <div class="results-col">
+        <section class="card hero-card" aria-live="polite">
+          <div class="hero-head">
+            <span class="label" data-text="heroLabel">Monatliche Ersparnis mit Deutschlandticket</span>
+            <span id="statusPill" class="status-pill" data-status="ok">Lohnt sich · +23,00 €/Mo</span>
+          </div>
+
+          <div class="hero-metric">
+            <output id="monthlySavingsOut" dir="ltr">+23,00 € / Mo</output>
+            <span id="annualSavingsInlineOut" class="sub-metric num" dir="ltr">+276,00 € / Jahr</span>
+          </div>
+
+          <div class="compare-bars" aria-hidden="true">
+            <div class="bar-row">
+              <span class="bar-label" data-text="barDticketLabel">D-Ticket Netto</span>
+              <div class="bar-track"><span id="barDticketFill" class="bar-fill bar-dticket" style="width:65.9%"></span></div>
+              <strong id="barDticketVal" class="bar-val num accent-text" dir="ltr">63,00 €</strong>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label" data-text="barPaygLabel">Einzel + Freizeit</span>
+              <div class="bar-track"><span id="barPaygFill" class="bar-fill bar-payg" style="width:100%"></span></div>
+              <strong id="barPaygVal" class="bar-val num" dir="ltr">95,60 €</strong>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label" data-text="barAltLabel">Verbund-Abo</span>
+              <div class="bar-track"><span id="barAltFill" class="bar-fill bar-alt" style="width:90%"></span></div>
+              <strong id="barAltVal" class="bar-val num" dir="ltr">86,00 €</strong>
+            </div>
+          </div>
+
+          <div class="hero-foot-grid">
+            <div class="foot-cell">
+              <span class="muted" data-text="kpiNetCostLabel">Ihr D-Ticket Eigenanteil</span>
+              <strong id="employeeNetOut" class="num" dir="ltr">63,00 € / Mo</strong>
+              <small id="employeeAnnualSub" class="cell-sub num" dir="ltr">756,00 € pro Jahr</small>
+            </div>
+            <div class="foot-cell">
+              <span class="muted" data-text="kpiBreakEvenLabel">Break-Even Pendeltage</span>
+              <strong id="breakEvenOut" class="num" dir="ltr">ab 8 Tagen (7,3 d)</strong>
+            </div>
+            <div class="foot-cell">
+              <span class="muted" data-text="kpiIssuePriceLabel">Ausgabepreis &amp; VDV-Rabatt</span>
+              <strong id="issuePriceOut" class="num" dir="ltr">63,00 € (regulär)</strong>
+            </div>
+            <div class="foot-cell">
+              <span class="muted" data-text="kpiBestAltLabel">Günstigste Alternative</span>
+              <strong id="bestAltOut" class="num" dir="ltr">86,00 € (Verbund-Abo)</strong>
+            </div>
+          </div>
+
+          <p id="insightBanner" class="insight-banner"></p>
+        </section>
+
+        <section class="card actions-card">
+          <p class="statutory-bar" data-text="formulaRuleBar">Exakte Euro-Cent-Arithmetik (BigInt HALF_UP) · VDV 25-%-Jobticket-Schwelle · § 3 Nr. 15 EStG</p>
+          <div class="trace-meta" dir="ltr">
+            <span data-text="traceLabel">Aktives Regelwerk:</span>
+            <code id="traceRuleVal">de-dticket-2025-2026 · 2026-12-29</code>
+          </div>
+
+          <button id="shareIncludeScenarioBtn" type="button" class="privacy-optin-btn" aria-pressed="false">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span data-text="shareIncludeScenarioLabel">Meine Fahrpreise, Zuschuss &amp; #-Link beim Teilen einbeziehen</span>
+          </button>
+
+          <div class="action-row">
+            <button id="shareBtn" type="button" class="btn-primary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+              <span data-text="shareResultBtn">Teilen</span>
+            </button>
+            <button id="copySummary" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copySummary">Kopieren</span>
+            </button>
+            <button id="exportCsvBtn" type="button" class="btn-ghost" data-text="exportCsvBtn">CSV</button>
+            <button id="printBtn" type="button" class="btn-ghost" data-text="printBtn">Drucken</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Zurücksetzen</button>
+          </div>
+
+          <div id="copyFallbackBox" class="copy-fallback" hidden>
+            <div class="copy-fallback-head">
+              <label for="copyFallbackArea" data-text="copyManualHint">Berechnung markieren und kopieren:</label>
+              <button id="closeCopyFallbackBtn" type="button" class="btn-ghost" data-text="close">Schließen</button>
+            </div>
+            <textarea id="copyFallbackArea" rows="4" readonly></textarea>
+          </div>
+
+          <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        </section>
+      </div>
+
+      <div class="controls-col">
+        <section class="card controls-card">
+          <div class="field">
+            <span class="label" data-text="presetLabel">Schnellszenarien (Homeoffice &amp; Jobticket)</span>
+            <div class="preset-grid" role="group">
+              <button id="presetHybrid3Btn" type="button" class="preset-btn" aria-pressed="true" data-text="presetHybrid3">3 Tage/Wo · 12 d</button>
+              <button id="presetHybrid2Btn" type="button" class="preset-btn" aria-pressed="false" data-text="presetHybrid2">2 Tage/Wo · 8,5 d</button>
+              <button id="presetOnsite5Btn" type="button" class="preset-btn" aria-pressed="false" data-text="presetOnsite5">5 Tage/Wo · 21 d</button>
+              <button id="presetJobticket25Btn" type="button" class="preset-btn" aria-pressed="false" data-text="presetJobticket25">Jobticket 25 %</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label" data-text="tariffModeLabel">Tarifstand Deutschlandticket</span>
+            <div class="seg-row-4" role="group">
+              <button type="button" class="seg-btn" data-tariff-mode="2026" aria-pressed="true" data-text="tariff2026">2026 · 63 €</button>
+              <button type="button" class="seg-btn" data-tariff-mode="2027" aria-pressed="false" data-text="tariff2027">2027 · 66,80 €</button>
+              <button type="button" class="seg-btn" data-tariff-mode="2025" aria-pressed="false" data-text="tariff2025">2025 · 58 €</button>
+              <button type="button" class="seg-btn" data-tariff-mode="custom" aria-pressed="false" data-text="tariffCustom">Eigener</button>
+            </div>
+          </div>
+
+          <div id="customTicketPriceBox" class="custom-price-box" hidden>
+            <div class="field">
+              <label for="customTicketPriceInput" class="label" data-text="customPriceLabel">Eigener Ticketpreis 2027+ (€/Monat)</label>
+              <div class="stepper">
+                <button id="customPriceDown" type="button" aria-label="-1 €">−1</button>
+                <input size="1" id="customTicketPriceInput" type="text" inputmode="decimal" autocomplete="off" data-min="1,00 €" data-max="300,00 €" value="69,00" dir="ltr">
+                <button id="customPriceUp" type="button" aria-label="+1 €">+1</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="jobticket-box">
+            <span class="label" data-text="jobticketSectionLabel">Jobticket &amp; Arbeitgeberzuschuss (§ 3 Nr. 15 EStG)</span>
+            <button id="jobticketProgramBtn" type="button" class="toggle-chip" aria-pressed="true">
+              <span class="toggle-main">
+                <strong data-text="jobticketProgramTitle">VDV-Jobticket-Rahmenvertrag beim Arbeitgeber</strong>
+                <small data-text="jobticketProgramSub">Gewährt 5 % Verbundrabatt, sobald der Arbeitgeber mind. 25 % zuschießt</small>
+              </span>
+              <span class="toggle-dot" aria-hidden="true"></span>
+            </button>
+
+            <div class="field">
+              <label for="employerSubsidyInput" class="label" data-text="employerSubsidyLabel">Steuerfreier Arbeitgeberzuschuss (€/Monat)</label>
+              <div class="stepper">
+                <button id="subsidyDown" type="button" aria-label="-5 €">−5</button>
+                <input size="1" id="employerSubsidyInput" type="text" inputmode="decimal" autocomplete="off" data-min="0,00 €" data-max="300,00 €" value="0,00" dir="ltr">
+                <button id="subsidyUp" type="button" aria-label="+5 €">+5</button>
+              </div>
+            </div>
+
+            <button id="apply25PctBtn" type="button" class="apply-cliff-btn">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span id="apply25PctLabel">25-%-Schwelle setzen (15,75 € → 44,10 € Eigenanteil)</span>
+            </button>
+          </div>
+
+          <div class="num-grid">
+            <div class="field">
+              <label for="commuteDaysInput" class="label" data-text="commuteDaysLabel">Pendeltage ins Büro (Tage/Monat)</label>
+              <div class="stepper">
+                <button id="commuteDaysDown" type="button" aria-label="-1">−1</button>
+                <input size="1" id="commuteDaysInput" type="text" inputmode="decimal" autocomplete="off" data-min="0,0" data-max="31,0" value="12" dir="ltr">
+                <button id="commuteDaysUp" type="button" aria-label="+1">+1</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="dailyCommuteCostInput" class="label" data-text="dailyCostLabel">Hin- &amp; Rückfahrt ohne Abo (€/Tag)</label>
+              <div class="stepper">
+                <button id="dailyCostDown" type="button" aria-label="-0.50" data-text="stepHalfDown">−0,5</button>
+                <input size="1" id="dailyCommuteCostInput" type="text" inputmode="decimal" autocomplete="off" data-min="0,00 €" data-max="200,00 €" value="6,80" dir="ltr">
+                <button id="dailyCostUp" type="button" aria-label="+0.50" data-text="stepHalfUp">+0,5</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="num-grid">
+            <div class="field">
+              <label for="monthlyLeisureInput" class="label" data-text="leisureCostLabel">Ersetzte Regional-Freizeitfahrten (€/Mo)</label>
+              <div class="stepper">
+                <button id="leisureDown" type="button" aria-label="-5 €">−5</button>
+                <input size="1" id="monthlyLeisureInput" type="text" inputmode="decimal" autocomplete="off" data-min="0,00 €" data-max="500,00 €" value="14,00" dir="ltr">
+                <button id="leisureUp" type="button" aria-label="+5 €">+5</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="altLocalPassInput" class="label" data-text="altPassLabel">Lokales Verbund-Abo (€/Mo, 0 = keins)</label>
+              <div class="stepper">
+                <button id="altPassDown" type="button" aria-label="-5 €">−5</button>
+                <input size="1" id="altLocalPassInput" type="text" inputmode="decimal" autocomplete="off" data-min="0,00 €" data-max="500,00 €" value="86,00" dir="ltr">
+                <button id="altPassUp" type="button" aria-label="+5 €">+5</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <h2 id="guide" data-text="help">Hilfe &amp; Einstellungen</h2>
+      <button id="close" aria-label="Schließen">×</button>
     </form>
+
     <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+      <label for="language" data-text="language">Sprache</label>
+      <select id="language" aria-label="Sprache"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <button id="share" type="button" class="share-top-btn">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+      <span data-text="share">App-Link teilen</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Offizielle Tarif- &amp; VDV-Jobticket-Regeln (2025–2027+)</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="scopeHeading">Geltungsbereich &amp; Abgrenzung</h3>
+      <p data-text="scopeBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="disclaimerHeading">Rechtlicher Hinweis &amp; Datenschutz</h3>
+      <p data-text="disclaimerBody"></p>
+    </section>
+
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <button id="update" type="button" data-text="checkUpdate" hidden>Nach Updates suchen und installieren</button>
     <p data-text="browserUpdates"></p>
     <span id="updateStatus" role="status"></span>
     <a id="offline" href="./offline.html" download="de-deutschlandticket.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      <span data-text="download">Offline-HTML herunterladen</span> <small dir="ltr">Ctrl+S · ⌘S</small>
     </a>
     <p data-text="downloadHelp"></p>
     <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <summary data-text="pastTitle">Versionsverlauf</summary>
+      <div class="current-version"><span data-text="pastCurrent">Aktuelle Version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
       <p data-text="pastHint"></p>
       <p id="versionNotice" role="status" hidden></p>
       <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Alle Versionen anzeigen</button>
     </details>
     <h3>iPhone / iPad</h3>
     <p data-text="installApple"></p>
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Weitere Apps von TaiOne ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=de-deutschlandticket&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Rückgängig</button>
+  </div>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
-  "name": "de-deutschlandticket",
-  "short_name": "de-deutschlandticket",
-  "lang": "en",
+  "name": "Deutschlandticket-Rechner (DE)",
+  "short_name": "D-Ticket DE",
+  "lang": "de",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
